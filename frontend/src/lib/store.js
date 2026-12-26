@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import fallback from '../../../shared/cars.json';
-import { api, localBuilds } from './api.js';
+import { api, localBuilds, localPayments } from './api.js';
 import { estimate } from './estimate.js';
 import { previewPay, previewPayments, previewReceipt } from './previewPayments.js';
 
@@ -115,6 +115,7 @@ export const useStore = create((set, get) => ({
   },
   async loadPayments() {
     if (STANDALONE) return set({ payments: previewPayments() });
+    if (get().catalogue.storage === 'browser') return set({ payments: localPayments.list() });
     try {
       set({ payments: await api.listPayments() });
     } catch {
@@ -132,6 +133,7 @@ export const useStore = create((set, get) => ({
     } else {
       try {
         payment = await api.pay(body, attempt);
+        if (payment.receiptPdf) localPayments.add(payment);
       } catch (err) {
         if (err.status === 503) return 'Payments aren’t available right now. Nothing was charged. Try again shortly.';
         if (err.offline) return 'The server didn’t confirm the payment. Check your connection and press Pay again. You won’t be charged twice.';
@@ -141,12 +143,16 @@ export const useStore = create((set, get) => ({
     set((s) => ({ checkout: { payment, fresh: true }, payments: [payment, ...s.payments.filter((p) => p.id !== payment.id)] }));
     return undefined;
   },
-  fetchReceipt: (payment) => (STANDALONE ? previewReceipt(payment) : api.receipt(payment.id)),
+  async fetchReceipt(payment) {
+    if (STANDALONE) return previewReceipt(payment);
+    if (!payment.receiptPdf) return api.receipt(payment.id);
+    return new Blob([Uint8Array.from(atob(payment.receiptPdf), (c) => c.charCodeAt(0))], { type: 'application/pdf' });
+  },
 
   async loadBuilds() {
     let remote = [];
     try {
-      remote = await api.listBuilds();
+      if (get().catalogue.storage !== 'browser') remote = await api.listBuilds();
     } catch {
       /* server unavailable: show local builds only */
     }
@@ -155,6 +161,13 @@ export const useStore = create((set, get) => ({
   async saveBuild(name) {
     const { carId, selections, figures, notify } = get();
     const build = { name, carId, selection: selections[carId] };
+    const keep = () => {
+      const saved = localBuilds.add({ ...build, total: figures[carId]?.price.total, currency: get().catalogue.currency });
+      set((s) => ({ builds: [saved, ...s.builds] }));
+      notify(`Saved “${saved.name}” in this browser`);
+      return true;
+    };
+    if (get().catalogue.storage === 'browser') return keep();
     try {
       const saved = await api.saveBuild(build);
       set((s) => ({ builds: [saved, ...s.builds] }));
@@ -164,9 +177,7 @@ export const useStore = create((set, get) => ({
         notify(err.message, 'error');
         return false;
       }
-      const saved = localBuilds.add({ ...build, total: figures[carId]?.price.total, currency: get().catalogue.currency });
-      set((s) => ({ builds: [saved, ...s.builds] }));
-      notify(`Saved “${saved.name}” in this browser`);
+      return keep();
     }
     return true;
   },

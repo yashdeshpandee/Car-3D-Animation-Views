@@ -27,6 +27,7 @@ const OPTION_LISTS = { paint: ['Paint', 'paints'], finish: ['Finish', 'finishes'
 const publicView = ({ owner, attempt, ...payment }) => payment;
 const day = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(date).replaceAll('-', '');
 
+/** `payments` is null when the browser keeps the records (config.storage === 'browser'). */
 export function paymentsRouter({ catalogue, configService, payments, provider }) {
   const router = Router();
   const running = new Map(); // attempt -> promise, so a double click pays once
@@ -38,6 +39,12 @@ export function paymentsRouter({ catalogue, configService, payments, provider })
     res.set('Cache-Control', 'no-store');
     next();
   });
+
+  const drawReceipt = (p) =>
+    configService.receipt({
+      receiptNumber: p.receiptNumber, paidAt: p.createdAt, demo: p.demo, customer: p.customer, carName: p.carName,
+      buildCode: p.buildCode, plan: p.plan, method: p.method, options: p.options, priceLines: p.priceLines, total: p.total, paid: p.paid,
+    });
 
   async function pay(owner, attempt, body) {
     const car = catalogue.find(body.carId);
@@ -68,7 +75,9 @@ export function paymentsRouter({ catalogue, configService, payments, provider })
       options: Object.entries(OPTION_LISTS).map(([key, [label, list]]) => ({ label, value: catalogue.options[list].find((o) => o.id === body.selection[key]).name })),
       priceLines: price.lines, total: price.total, paid: amount, currency: catalogue.raw.currency,
     };
-    await payments.add(payment);
+    if (payments) await payments.add(payment);
+    // Nothing is kept here, so the receipt travels with the answer
+    else payment.receiptPdf = (await drawReceipt(payment)).toString('base64');
     return payment;
   }
 
@@ -79,7 +88,7 @@ export function paymentsRouter({ catalogue, configService, payments, provider })
     const body = parse(Payment, req.body);
 
     const attempt = `${owner}:${key.data}`;
-    const earlier = payments.list(owner).find((p) => p.attempt === key.data);
+    const earlier = payments?.list(owner).find((p) => p.attempt === key.data);
     if (earlier) return res.json(publicView(earlier));
     if (!running.has(attempt)) {
       const job = pay(owner, key.data, body);
@@ -90,16 +99,15 @@ export function paymentsRouter({ catalogue, configService, payments, provider })
     return res.status(201).json(publicView(await running.get(attempt)));
   });
 
+  if (!payments) return router;
+
   router.get('/', (req, res) => res.json({ payments: payments.list(visitor(req)).map(publicView) }));
 
   router.get('/:id/receipt.pdf', async (req, res) => {
     const owner = visitor(req);
     const p = payments.get(req.params.id);
     if (!p || p.owner !== owner) throw new ApiError(404, 'payment_not_found', 'This payment can’t be found');
-    const pdf = await configService.receipt({
-      receiptNumber: p.receiptNumber, paidAt: p.createdAt, demo: p.demo, customer: p.customer, carName: p.carName,
-      buildCode: p.buildCode, plan: p.plan, method: p.method, options: p.options, priceLines: p.priceLines, total: p.total, paid: p.paid,
-    });
+    const pdf = await drawReceipt(p);
     res.type('application/pdf').attachment(`Receipt-${p.receiptNumber}.pdf`).send(pdf);
   });
   return router;

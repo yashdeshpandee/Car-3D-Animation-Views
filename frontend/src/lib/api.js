@@ -29,7 +29,7 @@ function visitorId() {
   }
 }
 
-async function request(path, { method = 'GET', body, signal, timeout = 6000, headers, blob } = {}) {
+async function request(path, { method = 'GET', body, signal, timeout = 10000, headers, blob } = {}) {
   if (STANDALONE) throw new ApiError('This preview runs without a server');
   let r;
   try {
@@ -58,9 +58,29 @@ export const api = {
   getBuild: (id) => request(`/configurations/${encodeURIComponent(id)}`, { timeout: 4000 }),
   saveBuild: (build) => request('/configurations', { method: 'POST', body: build }),
   listPayments: () => request('/payments').then((r) => r.payments),
-  pay: (body, attempt) => request('/payments', { method: 'POST', body, headers: { 'Idempotency-Key': attempt }, timeout: 15000 }),
+  pay: (body, attempt) => request('/payments', { method: 'POST', body, headers: { 'Idempotency-Key': attempt }, timeout: 30000 }),
   receipt: (id) => request(`/payments/${encodeURIComponent(id)}/receipt.pdf`, { blob: true, timeout: 12000 }),
   deleteBuild: (id) => request(`/configurations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
+/** Payments kept in this browser when the server stores nothing (as on Vercel). The PDF is stored with them. */
+const PAYMENTS_KEY = 'c3d.payments';
+export const localPayments = {
+  list() {
+    try {
+      const v = JSON.parse(localStorage.getItem(PAYMENTS_KEY) ?? '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  },
+  add(payment) {
+    try {
+      localStorage.setItem(PAYMENTS_KEY, JSON.stringify([payment, ...this.list()].slice(0, 10)));
+    } catch {
+      /* storage blocked or full: the receipt can still be downloaded now */
+    }
+  },
 };
 
 /** Builds kept in this browser when the server is unavailable. */

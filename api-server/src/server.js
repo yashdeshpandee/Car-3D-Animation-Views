@@ -6,8 +6,9 @@ import { createDemoProvider } from './services/paymentProvider.js';
 import { createStore } from './services/store.js';
 
 const catalogue = loadCatalogue(config.catalogueFile);
-const store = await createStore(config.dataFile);
-const payments = await createStore(config.paymentsFile);
+const onServer = config.storage === 'server';
+const store = onServer ? await createStore(config.dataFile) : null;
+const payments = onServer ? await createStore(config.paymentsFile) : null;
 const configService = createConfigService({
   url: config.configServiceUrl,
   timeoutMs: config.configServiceTimeoutMs,

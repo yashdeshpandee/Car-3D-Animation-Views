@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": { "root": "frontend/", "framework": "vite" },
+    "api": {
+      "root": "api-server/",
+      "framework": "express",
+      "entrypoint": "src/vercel.js",
+      "bindings": [{ "type": "service", "service": "config", "format": "url", "env": "CONFIG_SERVICE_URL" }]
+    },
+    "config": { "root": "config-service/", "framework": "fastapi", "entrypoint": "app.main:app" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

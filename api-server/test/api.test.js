@@ -146,6 +146,25 @@ test('a payment is priced by the server and gives a private PDF receipt', async 
   assert.equal((await (await send('/payments', 'GET', null, me)).json()).payments.length, 1);
 });
 
+test('without storage, the receipt comes with the payment and nothing is listed', async () => {
+  upstream = async (url) => (url.endsWith('/v1/receipt') ? new Response('%PDF-1.4') : ok());
+  const catalogue = loadCatalogue(config.catalogueFile);
+  const configService = createConfigService({ url: 'http://service', timeoutMs: 500, internalKey: '', catalogue, fetchImpl: (...a) => upstream(...a) });
+  const bare = createApp({ config, catalogue, configService, store: null, payments: null, paymentProvider: createDemoProvider() }).listen(0);
+  await new Promise((r) => bare.once('listening', r));
+  const url = `http://127.0.0.1:${bare.address().port}/api`;
+  const headers = { 'Content-Type': 'application/json', 'X-Visitor-Id': crypto.randomUUID(), 'Idempotency-Key': crypto.randomUUID() };
+  try {
+    assert.equal((await (await fetch(`${url}/cars`)).json()).storage, 'browser');
+    const p = await (await fetch(`${url}/payments`, { method: 'POST', headers, body: JSON.stringify(order) })).json();
+    assert.equal(Buffer.from(p.receiptPdf, 'base64').toString(), '%PDF-1.4');
+    assert.equal((await fetch(`${url}/payments`, { headers })).status, 404);
+    assert.equal((await fetch(`${url}/configurations`, { headers })).status, 404);
+  } finally {
+    bare.close();
+  }
+});
+
 test('a double click pays once', async () => {
   upstream = ok;
   const me = crypto.randomUUID();

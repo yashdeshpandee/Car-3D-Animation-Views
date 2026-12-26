@@ -25,7 +25,7 @@ export function createApp({ config, catalogue, configService, store, payments, p
     windowMs: 60_000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false,
     message: { error: { code: 'rate_limited', message: 'Too many requests. Wait a minute and try again.' } },
   }));
-  app.use('/api/cars', carsRouter(catalogue));
+  app.use('/api/cars', carsRouter(catalogue, store ? 'server' : 'browser'));
   app.use('/api/configurations', configurationsRouter({ catalogue, configService, store, maxBuilds: config.maxBuildsPerVisitor }));
   app.use('/api/payments', paymentsRouter({ catalogue, configService, payments, provider: paymentProvider }));
   app.use(notFound);

@@ -53,6 +53,8 @@ export function configurationsRouter({ catalogue, configService, store, maxBuild
     res.json(await configService.process(carFor(carId), selection));
   });
 
+  if (!store) return router; // the browser keeps saved builds itself
+
   router.get('/', (req, res) => res.json({ configurations: store.list(visitor(req)).map(publicView) }));
 
   router.post('/', saveLimit, async (req, res) => {

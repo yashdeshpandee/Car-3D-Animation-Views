@@ -2,7 +2,10 @@ import fs from 'node:fs';
 
 /** Cars and options, read once at start-up. */
 export function loadCatalogue(file) {
-  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return createCatalogue(JSON.parse(fs.readFileSync(file, 'utf8')));
+}
+
+export function createCatalogue(raw) {
   const cars = new Map(raw.cars.map((c) => [c.id, c]));
   return {
     raw,

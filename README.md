@@ -55,11 +55,17 @@ docker compose up --build
 
 Open <http://localhost:8080>.
 
+### Vercel
+
+`vercel.json` runs the site, Express and FastAPI as one project. Import the repository on Vercel, choose the **Services** preset and deploy. No environment variables are needed: FastAPI has no public address there, and Vercel gives Express a private link to it.
+
+Vercel functions have no permanent disk, so on Vercel the server stores nothing. Each visitor's own browser keeps their saved builds and receipts. (`STORAGE=browser` does the same anywhere else.)
+
 ## How the services talk to each other
 
 ```
 Browser (React)
-   |  /api/*            same origin: Vite proxy in development, nginx in production
+   |  /api/*            same origin: Vite proxy in development, nginx or Vercel in production
    v
 Express, port 4000      the only public API
    |                    cars, saved builds, input checks, rate limits, caching
