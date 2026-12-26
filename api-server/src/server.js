@@ -2,10 +2,12 @@ import { config } from './config.js';
 import { createApp } from './app.js';
 import { loadCatalogue } from './services/catalogue.js';
 import { createConfigService } from './services/configService.js';
+import { createDemoProvider } from './services/paymentProvider.js';
 import { createStore } from './services/store.js';
 
 const catalogue = loadCatalogue(config.catalogueFile);
 const store = await createStore(config.dataFile);
+const payments = await createStore(config.paymentsFile);
 const configService = createConfigService({
   url: config.configServiceUrl,
   timeoutMs: config.configServiceTimeoutMs,
@@ -14,7 +16,7 @@ const configService = createConfigService({
 });
 if (config.production && !config.internalApiKey) console.warn('[api] INTERNAL_API_KEY is not set');
 
-const server = createApp({ config, catalogue, configService, store }).listen(config.port, (err) => {
+const server = createApp({ config, catalogue, configService, store, payments, paymentProvider: createDemoProvider() }).listen(config.port, (err) => {
   if (err) {
     console.error(`[api] could not listen on port ${config.port}: ${err.message}`);
     process.exit(1);

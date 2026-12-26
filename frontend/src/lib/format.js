@@ -1,5 +1,11 @@
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-export const money = (v) => usd.format(v);
+const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+/** 42500000 -> ₹4,25,00,000 */
+export const money = (v) => inr.format(v);
+/** 42500000 -> ₹4.25 crore */
+export function shortMoney(v) {
+  const [size, unit] = v >= 1e7 ? [1e7, 'crore'] : [1e5, 'lakh'];
+  return `₹${(v / size).toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${unit}`;
+}
 export const num = (v, digits = 0) => (v == null ? 'n/a' : v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }));
 
 /** Speed in km/h at time t from a [seconds, km/h] curve. */

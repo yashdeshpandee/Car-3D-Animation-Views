@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const uuid = () =>
+export const uuid = () =>
   crypto.randomUUID?.() ??
   '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16));
 
@@ -29,13 +29,13 @@ function visitorId() {
   }
 }
 
-async function request(path, { method = 'GET', body, signal, timeout = 6000 } = {}) {
+async function request(path, { method = 'GET', body, signal, timeout = 6000, headers, blob } = {}) {
   if (STANDALONE) throw new ApiError('This preview runs without a server');
   let r;
   try {
     r = await fetch(`${BASE}/api${path}`, {
       method,
-      headers: { 'X-Visitor-Id': visitorId(), ...(body && { 'Content-Type': 'application/json' }) },
+      headers: { 'X-Visitor-Id': visitorId(), ...(body && { 'Content-Type': 'application/json' }), ...headers },
       body: body && JSON.stringify(body),
       signal: AbortSignal.any ? AbortSignal.any([AbortSignal.timeout(timeout), ...(signal ? [signal] : [])]) : signal,
     });
@@ -44,6 +44,7 @@ async function request(path, { method = 'GET', body, signal, timeout = 6000 } = 
     throw new ApiError('The server can’t be reached');
   }
   if (r.status === 204) return null;
+  if (blob && r.ok && r.headers.get('content-type')?.includes('pdf')) return r.blob();
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(data?.error?.message ?? 'The server gave an unexpected answer', { status: data?.error ? r.status : r.status >= 500 ? 502 : r.status, code: data?.error?.code });
   if (data === null) throw new ApiError('The server can’t be reached'); // e.g. an HTML page from a static host
@@ -56,6 +57,9 @@ export const api = {
   listBuilds: () => request('/configurations').then((r) => r.configurations),
   getBuild: (id) => request(`/configurations/${encodeURIComponent(id)}`, { timeout: 4000 }),
   saveBuild: (build) => request('/configurations', { method: 'POST', body: build }),
+  listPayments: () => request('/payments').then((r) => r.payments),
+  pay: (body, attempt) => request('/payments', { method: 'POST', body, headers: { 'Idempotency-Key': attempt }, timeout: 15000 }),
+  receipt: (id) => request(`/payments/${encodeURIComponent(id)}/receipt.pdf`, { blob: true, timeout: 12000 }),
   deleteBuild: (id) => request(`/configurations/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 };
 

@@ -66,7 +66,7 @@ function Builds() {
               <li key={b.id}>
                 <button type="button" className="build-open" onClick={() => openBuild(b)}>
                   <i style={{ '--chip': paint?.hex }} aria-hidden="true" />
-                  <span><b>{b.name}</b><small>{car?.name}, {paint?.name}{b.total ? `, ${money(b.total)}` : ''}</small></span>
+                  <span><b>{b.name}</b><small>{car?.name}, {paint?.name}{b.total && b.currency === catalogue.currency ? `, ${money(b.total)}` : ''}</small></span>
                 </button>
                 <button type="button" className="text" onClick={() => copy(b)} aria-label={`Copy link to ${b.name}`}>Copy link</button>
                 <button type="button" className="text" onClick={() => deleteBuild(b)} aria-label={`Delete ${b.name}`}>Delete</button>
@@ -79,12 +79,31 @@ function Builds() {
   );
 }
 
+function Payments() {
+  const payments = useStore((s) => s.payments);
+  const openReceipt = useStore((s) => s.openReceipt);
+  if (!payments.length) return null;
+  return (
+    <div className="builds">
+      <h3>Payments</h3>
+      <ul>
+        {payments.map((p) => (
+          <li key={p.id}>
+            <span className="payment-row"><b>{money(p.paid)}</b><small>{p.carName}, {p.method.label}, {new Date(p.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</small></span>
+            <button type="button" className="text" onClick={() => openReceipt(p)} aria-label={`View receipt ${p.receiptNumber}`}>View receipt</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Configurator() {
   const car = useCar();
   const selection = useSelection();
   const options = useStore((s) => s.catalogue.options);
   const figures = useStore((s) => s.figures[car.id]);
-  const { choose, resetSelection, saveBuild } = useStore.getState();
+  const { choose, resetSelection, saveBuild, openCheckout } = useStore.getState();
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -115,13 +134,18 @@ export function Configurator() {
           {figures?.price.lines.map((l) => (
             <div key={l.label}><dt>{l.label}</dt><dd>{money(l.amount)}</dd></div>
           ))}
-          <div className="total"><dt>Total</dt><dd>{figures ? money(figures.price.total) : '…'}</dd></div>
+          <div className="total">
+            <dt>Total</dt>
+            <dd><button type="button" className="total-button" onClick={openCheckout} disabled={!figures} title="See payment options">{figures ? money(figures.price.total) : '…'}</button></dd>
+          </div>
         </dl>
+        <button type="button" className="button primary wide" onClick={openCheckout} disabled={!figures}>See payment options</button>
         <form className="save" onSubmit={submit}>
           <label className="sr" htmlFor="build-name">Name this build</label>
           <input id="build-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Name this build" autoComplete="off" />
-          <button type="submit" className="button primary" disabled={!name.trim() || saving}>{saving ? 'Saving' : 'Save build'}</button>
+          <button type="submit" className="button" disabled={!name.trim() || saving}>{saving ? 'Saving' : 'Save build'}</button>
         </form>
+        <Payments />
         <Builds />
       </div>
     </section>

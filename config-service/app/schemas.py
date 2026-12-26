@@ -1,5 +1,6 @@
 """Request and response models. Field names stay camelCase to match the Express API."""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -93,3 +94,33 @@ class ProcessResponse(BaseModel):
     buildCode: str
     price: Price
     performance: Performance
+
+
+class Text(Strict):
+    model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
+
+
+class Customer(Text):
+    name: str = Field(min_length=1, max_length=80)
+    email: str = Field(min_length=3, max_length=120)
+    phone: str = Field(min_length=8, max_length=20)
+
+
+class Detail(Text):
+    label: str = Field(max_length=60)
+    value: str = Field(max_length=120)
+
+
+class ReceiptRequest(Strict):
+    receiptNumber: str = Field(pattern=r"^[A-Z0-9-]{4,40}$")
+    paidAt: datetime
+    demo: bool = True
+    customer: Customer
+    carName: str = Field(max_length=80)
+    buildCode: str = Field(max_length=20)
+    plan: Literal["booking", "full"]
+    method: Detail
+    options: list[Detail] = Field(max_length=12)
+    priceLines: list[PriceLine] = Field(max_length=12)
+    total: float = Field(ge=0)
+    paid: float = Field(gt=0)

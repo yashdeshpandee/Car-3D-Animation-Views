@@ -11,6 +11,7 @@ export const config = {
   trustProxy: int(process.env.TRUST_PROXY, 0),
   catalogueFile: process.env.CATALOGUE_FILE ?? path.resolve(here, '../../shared/cars.json'),
   dataFile: process.env.DATA_FILE ?? path.resolve(here, '../data/configurations.json'),
+  paymentsFile: process.env.PAYMENTS_FILE ?? path.resolve(here, '../data/payments.json'),
   configServiceUrl: (process.env.CONFIG_SERVICE_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, ''),
   configServiceTimeoutMs: int(process.env.CONFIG_SERVICE_TIMEOUT_MS, 2500),
   internalApiKey: process.env.INTERNAL_API_KEY ?? '',

@@ -14,6 +14,7 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
       TRUST_PROXY: "1"
       DATA_FILE: /data/configurations.json
+      PAYMENTS_FILE: /data/payments.json
     volumes: ["builds:/data"]
     depends_on: { config-service: { condition: service_healthy } }
     restart: unless-stopped

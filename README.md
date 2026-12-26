@@ -1,6 +1,6 @@
 # Car 3D Animation Views
 
-A real-time 3D car showroom: three concept cars you can turn, zoom, repaint, fit with new wheels, launch from a standstill and save.
+A real-time 3D car showroom: three concept cars you can turn, zoom, repaint, fit with new wheels, launch from a standstill, save and book with a demo payment. Prices are in Indian rupees.
 
 ![Hero](docs/hero.jpg)
 
@@ -91,10 +91,27 @@ When someone picks a paint colour:
 | `POST /api/configurations` | Save `{ name, carId, selection }` |
 | `GET /api/configurations/:id` | Open a shared build |
 | `DELETE /api/configurations/:id` | Delete one of your own builds |
+| `POST /api/payments` | Make a demo payment (also needs an `Idempotency-Key` header with a UUID) |
+| `GET /api/payments` | This visitor's payments |
+| `GET /api/payments/:id/receipt.pdf` | The receipt as a PDF |
 
-Listing, saving and deleting need an `X-Visitor-Id` header with a UUID. The browser creates it on the first visit. It is an anonymous key, not a login: clearing browser data loses access to the list. Add real accounts before storing anything personal.
+Payments, and listing, saving and deleting builds, need an `X-Visitor-Id` header with a UUID. The browser creates it on the first visit. It is an anonymous key, not a login: clearing browser data loses access to the list. Add real accounts before storing anything personal.
 
 FastAPI documents itself at <http://localhost:8000/docs>.
+
+## Payments and receipts
+
+**Payments are a demo. No money moves, and the site never asks for card, UPI or bank details.**
+
+1. Clicking a price opens the payment options, with the default one already chosen (UPI). A visitor can pay the booking amount or the full price, and can make another option their default.
+2. Express works out the amount again from its own prices and refuses the payment if it differs from what the visitor saw. Pressing Pay twice records one payment.
+3. FastAPI draws the PDF receipt (`config-service/app/receipt.py`). It is marked as a demo receipt and is not a tax invoice.
+
+Payments need both backends. If either is down, the visitor is told so and nothing is recorded.
+
+Change the booking amount, default option and list of options under `payment` in `shared/cars.json`.
+
+**To take real payments**, open a merchant account with a gateway such as Razorpay, PayU or Cashfree and replace `api-server/src/services/paymentProvider.js`. Let the gateway's own checkout collect the payment details, keep your secret key on the server, and mark a payment as paid only after checking the gateway's signature. Hosted checkouts confirm the payment after the visitor returns, so the route and the Pay button need an extra "confirm" step too. Remove the demo wording and the "Test a declined payment" box, and ask an accountant what your invoices must show for GST.
 
 ## Adding a licensed car model
 
@@ -119,11 +136,11 @@ car-3d-animation-views/
 │   ├── test/
 │   ├── Dockerfile, nginx.conf, vite.config.js
 ├── api-server/
-│   ├── src/routes/             cars, configurations
-│   ├── src/services/           catalogue, FastAPI client, storage
+│   ├── src/routes/             cars, configurations, payments
+│   ├── src/services/           catalogue, FastAPI client, storage, payment provider
 │   └── test/
 ├── config-service/
-│   ├── app/                    main, schemas, pricing, simulation
+│   ├── app/                    main, schemas, pricing, simulation, receipt, fonts
 │   └── tests/
 ├── scripts/                    setup, dev, test
 └── docker-compose.yml
@@ -157,4 +174,4 @@ The plain wheel and up/down swipes always scroll the page outside the 360° view
 
 - Set a long random `INTERNAL_API_KEY`, serve over HTTPS, and don't expose port 8000.
 - Set `TRUST_PROXY` to the number of proxies in front of Express, so rate limits see real addresses.
-- Saved builds live in one JSON file. That suits a single API instance. To run several, replace `api-server/src/services/store.js` with a database version of the same five methods.
+- Saved builds and payments each live in one JSON file. Payment records hold names, emails and phone numbers, so protect that file and delete old records. That suits a single API instance. To run several, replace `api-server/src/services/store.js` with a database version of the same five methods.

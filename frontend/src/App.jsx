@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CarSwitch, Header, Notice, ViewControls } from './components/Chrome.jsx';
+import { Checkout } from './components/Checkout.jsx';
 import { Configurator } from './components/Configurator.jsx';
 import { Loader } from './components/Loader.jsx';
 import { Performance } from './components/Performance.jsx';
@@ -78,6 +79,7 @@ export function App() {
         <CarSwitch />
       </footer>
       {!failed && <ViewControls />}
+      <Checkout />
       <Notice />
       <Loader />
     </>

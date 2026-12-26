@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 /**
- * Saved builds in one JSON file. Writes are queued and atomic (temp file, then
+ * A list of records in one JSON file, used for saved builds and for payments. Writes are queued and atomic (temp file, then
  * rename), so a crash can't leave a half-written file. Suits one API instance;
  * to scale out, implement the same five methods on a database.
  */

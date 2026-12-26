@@ -16,27 +16,31 @@ export function createConfigService({ url, timeoutMs, internalKey, catalogue, fe
     return fetchImpl(`${url}${path}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   }
 
+  /** Sends a request, retrying once when the service is down or fails. */
+  async function post(path, body) {
+    const init = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Internal-Key': internalKey },
+      body: JSON.stringify(body),
+    };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) await sleep(RETRY_DELAY_MS);
+      try {
+        const response = await call(path, init);
+        if (response.status < 500) return response;
+      } catch (err) {
+        if (attempt === 1) console.warn('[api] configuration service unreachable:', err.cause?.code ?? err.name);
+      }
+    }
+    return null;
+  }
+
   async function process(car, selection) {
     const key = [car.id, selection.paint, selection.finish, selection.wheels, selection.rim, selection.caliper].join('|');
     if (cache.has(key)) return cache.get(key);
 
-    const init = {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Internal-Key': internalKey },
-      body: JSON.stringify({ car, options: catalogue.options, selection }),
-    };
-    let response;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (attempt) await sleep(RETRY_DELAY_MS);
-      try {
-        response = await call('/v1/process', init);
-        if (response.status < 500) break;
-      } catch (err) {
-        response = undefined;
-        if (attempt === 1) console.warn('[api] configuration service unreachable:', err.cause?.code ?? err.name);
-      }
-    }
-    if (!response || response.status >= 500) {
+    const response = await post('/v1/process', { car, options: catalogue.options, selection });
+    if (!response) {
       throw new ApiError(503, 'config_service_unavailable', 'Price and performance figures are temporarily unavailable');
     }
     if (response.status === 422) {
@@ -54,6 +58,16 @@ export function createConfigService({ url, timeoutMs, internalKey, catalogue, fe
     return result;
   }
 
+  /** Returns the receipt as PDF bytes. */
+  async function receipt(data) {
+    const response = await post('/v1/receipt', data);
+    if (!response?.ok) {
+      if (response) console.error(`[api] receipt request answered ${response.status}`);
+      throw new ApiError(503, 'receipt_unavailable', 'The receipt can’t be made right now. Your payment is recorded, so try again shortly');
+    }
+    return Buffer.from(await response.arrayBuffer());
+  }
+
   async function healthy() {
     try {
       return (await call('/health')).ok;
@@ -61,5 +75,5 @@ export function createConfigService({ url, timeoutMs, internalKey, catalogue, fe
       return false;
     }
   }
-  return { process, healthy };
+  return { process, receipt, healthy };
 }

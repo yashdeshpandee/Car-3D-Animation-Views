@@ -2,6 +2,17 @@ import { create } from 'zustand';
 import fallback from '../../../shared/cars.json';
 import { api, localBuilds } from './api.js';
 import { estimate } from './estimate.js';
+import { previewPay, previewPayments, previewReceipt } from './previewPayments.js';
+
+const STANDALONE = import.meta.env.MODE === 'standalone';
+const METHOD_KEY = 'c3d.paymentMethod';
+function readDefaultMethod() {
+  try {
+    return localStorage.getItem(METHOD_KEY);
+  } catch {
+    return null;
+  }
+}
 
 const OPTION_KEYS = { paint: 'paints', finish: 'finishes', wheels: 'wheels', rim: 'rims', caliper: 'calipers' };
 const defaults = (cat) => Object.fromEntries(cat.cars.map((c) => [c.id, { ...c.defaults }]));
@@ -24,6 +35,9 @@ export const useStore = create((set, get) => ({
   selections: defaults(fallback),
   figures: {}, // carId -> { price, performance, source }
   builds: [],
+  payments: [],
+  checkout: null, // {} while paying, { payment, fresh } on the receipt
+  defaultMethod: readDefaultMethod(),
   serverOnline: null,
   notice: null,
 
@@ -60,6 +74,7 @@ export const useStore = create((set, get) => ({
       get().notify(err.status === 404 ? 'That shared build no longer exists.' : 'That shared build couldn’t be opened.', 'error');
     }
     get().loadBuilds();
+    get().loadPayments();
   },
 
   selectCar(id) {
@@ -88,6 +103,46 @@ export const useStore = create((set, get) => ({
     }
   },
 
+  openCheckout: () => set({ checkout: {}, autoRotate: false, launching: false }),
+  openReceipt: (payment) => set({ checkout: { payment } }),
+  setDefaultMethod(id) {
+    set({ defaultMethod: id });
+    try {
+      localStorage.setItem(METHOD_KEY, id);
+    } catch {
+      /* storage blocked: lasts for this visit */
+    }
+  },
+  async loadPayments() {
+    if (STANDALONE) return set({ payments: previewPayments() });
+    try {
+      set({ payments: await api.listPayments() });
+    } catch {
+      /* server unavailable: the list stays as it is */
+    }
+    return undefined;
+  },
+  /** Returns an error message, or nothing when the payment went through. */
+  async pay(body, attempt) {
+    let payment;
+    if (STANDALONE) {
+      const result = previewPay(get().catalogue, body);
+      if (result.declined) return result.declined;
+      payment = result.payment;
+    } else {
+      try {
+        payment = await api.pay(body, attempt);
+      } catch (err) {
+        if (err.status === 503) return 'Payments aren’t available right now. Nothing was charged. Try again shortly.';
+        if (err.offline) return 'The server didn’t confirm the payment. Check your connection and press Pay again. You won’t be charged twice.';
+        return err.message;
+      }
+    }
+    set((s) => ({ checkout: { payment, fresh: true }, payments: [payment, ...s.payments.filter((p) => p.id !== payment.id)] }));
+    return undefined;
+  },
+  fetchReceipt: (payment) => (STANDALONE ? previewReceipt(payment) : api.receipt(payment.id)),
+
   async loadBuilds() {
     let remote = [];
     try {
@@ -109,7 +164,7 @@ export const useStore = create((set, get) => ({
         notify(err.message, 'error');
         return false;
       }
-      const saved = localBuilds.add({ ...build, total: figures[carId]?.price.total });
+      const saved = localBuilds.add({ ...build, total: figures[carId]?.price.total, currency: get().catalogue.currency });
       set((s) => ({ builds: [saved, ...s.builds] }));
       notify(`Saved “${saved.name}” in this browser`);
     }

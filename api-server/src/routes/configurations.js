@@ -4,15 +4,15 @@ import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { ApiError } from '../lib/errors.js';
 
-const slug = z.string().regex(/^[a-z0-9-]{1,40}$/);
-const Build = z.object({
+export const slug = z.string().regex(/^[a-z0-9-]{1,40}$/);
+export const Build = z.object({
   carId: slug,
   selection: z.object({ paint: slug, finish: slug, wheels: slug, rim: slug, caliper: slug }),
 });
 const NamedBuild = Build.extend({ name: z.string().trim().min(1, 'Give the build a name').max(40, 'Use 40 characters or fewer') });
 const VisitorId = z.uuid();
 
-const parse = (schema, value) => {
+export const parse = (schema, value) => {
   const r = schema.safeParse(value);
   if (r.success) return r.data;
   throw new ApiError(400, 'invalid_request', r.error.issues[0].message, r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
@@ -23,7 +23,7 @@ const parse = (schema, value) => {
  * sends as X-Visitor-Id. It is never returned, so opening a shared build does
  * not let anyone delete it.
  */
-const visitor = (req) => {
+export const visitor = (req) => {
   const r = VisitorId.safeParse(req.get('X-Visitor-Id'));
   if (!r.success) throw new ApiError(400, 'visitor_id_required', 'Send a UUID in the X-Visitor-Id header');
   return r.data;
@@ -65,7 +65,7 @@ export function configurationsRouter({ catalogue, configService, store, maxBuild
     const { curve, ...figures } = performance;
     const build = {
       id: crypto.randomUUID(), owner, name, carId, selection, buildCode,
-      total: price.total, performance: figures, createdAt: new Date().toISOString(),
+      total: price.total, currency: catalogue.raw.currency, performance: figures, createdAt: new Date().toISOString(),
     };
     await store.add(build);
     res.status(201).location(`/api/configurations/${build.id}`).json(publicView(build));

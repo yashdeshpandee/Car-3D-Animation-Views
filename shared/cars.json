@@ -1,32 +1,43 @@
 {
-  "currency": "USD",
-  "notice": "Noctis R, Solenne GT and Axiom E are fictional concept cars. Figures are illustrative.",
+  "currency": "INR",
+  "notice": "Noctis R, Solenne GT and Axiom E are fictional concept cars. Prices and figures are illustrative, and payments are a demo: no money is taken.",
+  "payment": {
+    "demo": true,
+    "bookingAmount": 500000,
+    "defaultMethod": "upi",
+    "methods": [
+      { "id": "upi", "name": "UPI", "detail": "Any UPI app", "demoAccount": "demo@upi" },
+      { "id": "card", "name": "Credit or debit card", "detail": "Visa, Mastercard, RuPay", "demoAccount": "Demo card ending 0000" },
+      { "id": "netbanking", "name": "Net banking", "detail": "All major banks", "demoAccount": "Demo Bank" },
+      { "id": "wallet", "name": "Wallet", "detail": "Prepaid balance", "demoAccount": "Demo wallet" }
+    ]
+  },
   "options": {
     "paints": [
       { "id": "electric-blue", "name": "Electric blue", "hex": "#0046f5", "price": 0 },
       { "id": "liquid-silver", "name": "Liquid silver", "hex": "#b4bac3", "price": 0 },
       { "id": "gloss-black", "name": "Gloss black", "hex": "#07080a", "price": 0 },
-      { "id": "gunmetal", "name": "Gunmetal", "hex": "#2b3038", "price": 1800 },
-      { "id": "arctic-white", "name": "Arctic white", "hex": "#e9edf2", "price": 1800 },
-      { "id": "signal-red", "name": "Signal red", "hex": "#c00511", "price": 2600 },
-      { "id": "deep-teal", "name": "Deep teal", "hex": "#00505c", "price": 2600 },
-      { "id": "copper", "name": "Copper", "hex": "#a34412", "price": 3400 }
+      { "id": "gunmetal", "name": "Gunmetal", "hex": "#2b3038", "price": 150000 },
+      { "id": "arctic-white", "name": "Arctic white", "hex": "#e9edf2", "price": 150000 },
+      { "id": "signal-red", "name": "Signal red", "hex": "#c00511", "price": 225000 },
+      { "id": "deep-teal", "name": "Deep teal", "hex": "#00505c", "price": 225000 },
+      { "id": "copper", "name": "Copper", "hex": "#a34412", "price": 295000 }
     ],
     "finishes": [
       { "id": "gloss", "name": "Metallic gloss", "price": 0 },
-      { "id": "satin", "name": "Satin", "price": 4200 },
-      { "id": "pearl", "name": "Pearl", "price": 5600 }
+      { "id": "satin", "name": "Satin", "price": 350000 },
+      { "id": "pearl", "name": "Pearl", "price": 475000 }
     ],
     "wheels": [
       { "id": "vektor", "name": "Vektor", "detail": "Twin five-spoke, forged", "price": 0, "massDeltaKg": 0, "dragDelta": 0 },
-      { "id": "turbine", "name": "Turbine", "detail": "Fourteen directional blades", "price": 2900, "massDeltaKg": 3.2, "dragDelta": -0.002 },
-      { "id": "lattice", "name": "Lattice", "detail": "Ten split spokes, magnesium", "price": 6800, "massDeltaKg": -8.4, "dragDelta": 0.003 },
-      { "id": "monolith", "name": "Monolith", "detail": "Covered aero face", "price": 4100, "massDeltaKg": 5.1, "dragDelta": -0.011 }
+      { "id": "turbine", "name": "Turbine", "detail": "Fourteen directional blades", "price": 245000, "massDeltaKg": 3.2, "dragDelta": -0.002 },
+      { "id": "lattice", "name": "Lattice", "detail": "Ten split spokes, magnesium", "price": 575000, "massDeltaKg": -8.4, "dragDelta": 0.003 },
+      { "id": "monolith", "name": "Monolith", "detail": "Covered aero face", "price": 345000, "massDeltaKg": 5.1, "dragDelta": -0.011 }
     ],
     "rims": [
       { "id": "silver", "name": "Silver", "hex": "#b9bfc8", "price": 0 },
-      { "id": "black", "name": "Black", "hex": "#101215", "price": 700 },
-      { "id": "bronze", "name": "Bronze", "hex": "#8a6236", "price": 1100 }
+      { "id": "black", "name": "Black", "hex": "#101215", "price": 60000 },
+      { "id": "bronze", "name": "Bronze", "hex": "#8a6236", "price": 95000 }
     ],
     "calipers": [
       { "id": "blue", "name": "Blue", "hex": "#0b46ff", "price": 0 },
@@ -41,7 +52,7 @@
       "name": "Noctis R",
       "category": "Mid-engine supercar",
       "summary": "A twin-turbo V8 behind the seats, a carbon tub around them.",
-      "basePrice": 286000,
+      "basePrice": 42500000,
       "defaults": { "paint": "electric-blue", "finish": "gloss", "wheels": "vektor", "rim": "silver", "caliper": "blue" },
       "specs": {
         "Engine": "4.0-litre twin-turbo V8",
@@ -70,7 +81,7 @@
       "name": "Solenne GT",
       "category": "Front-engine grand tourer",
       "summary": "A long hood, a V12 under it, and room for a weekend's luggage.",
-      "basePrice": 318000,
+      "basePrice": 48900000,
       "defaults": { "paint": "liquid-silver", "finish": "gloss", "wheels": "turbine", "rim": "silver", "caliper": "silver" },
       "specs": {
         "Engine": "6.2-litre V12",
@@ -99,7 +110,7 @@
       "name": "Axiom E",
       "category": "Electric track car",
       "summary": "Three motors, one gear, and a wing that means it.",
-      "basePrice": 412000,
+      "basePrice": 67500000,
       "defaults": { "paint": "gunmetal", "finish": "satin", "wheels": "monolith", "rim": "black", "caliper": "yellow" },
       "specs": {
         "Motors": "One front, two rear",

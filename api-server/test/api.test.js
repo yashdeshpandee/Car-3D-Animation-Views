@@ -8,9 +8,10 @@ import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
 import { loadCatalogue } from '../src/services/catalogue.js';
 import { createConfigService } from '../src/services/configService.js';
+import { createDemoProvider } from '../src/services/paymentProvider.js';
 import { createStore } from '../src/services/store.js';
 
-const RESULT = { buildCode: 'ABCD1234', price: { lines: [], total: 1 }, performance: { topSpeed: 300, curve: [[0, 0]] } };
+const RESULT = { buildCode: 'ABCD1234', price: { lines: [{ label: 'Noctis R', amount: 42500000 }], total: 42500000 }, performance: { topSpeed: 300, curve: [[0, 0]] } };
 let base;
 let server;
 let dir;
@@ -25,7 +26,8 @@ before(async () => {
     fetchImpl: (...args) => (calls++, upstream(...args)),
   });
   const store = await createStore(path.join(dir, 'builds.json'));
-  server = createApp({ config, catalogue, configService, store }).listen(0);
+  const payments = await createStore(path.join(dir, 'payments.json'));
+  server = createApp({ config, catalogue, configService, store, payments, paymentProvider: createDemoProvider() }).listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${server.address().port}/api`;
 });
@@ -104,4 +106,63 @@ test('a corrupt data file is set aside, not fatal', async () => {
   await fs.writeFile(file, '{oops');
   assert.deepEqual((await createStore(file)).list('x'), []);
   assert.ok((await fs.readdir(dir)).some((f) => f.startsWith('bad.json.corrupt-')));
+});
+
+const order = {
+  carId: 'noctis-r', selection, plan: 'booking', method: 'upi', expectedAmount: 500000,
+  customer: { name: 'Asha Kulkarni', email: 'asha@example.com', phone: '098765 43210' },
+};
+const pay = (body, visitor, key = crypto.randomUUID()) =>
+  fetch(`${base}/payments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Visitor-Id': visitor, 'Idempotency-Key': key },
+    body: JSON.stringify(body),
+  });
+
+test('a payment is priced by the server and gives a private PDF receipt', async () => {
+  let sent;
+  upstream = async (url, init) => {
+    if (!url.endsWith('/v1/receipt')) return ok();
+    sent = JSON.parse(init.body);
+    return new Response('%PDF-1.4', { headers: { 'Content-Type': 'application/pdf' } });
+  };
+  const me = crypto.randomUUID();
+  const r = await pay(order, me);
+  assert.equal(r.status, 201);
+  const p = await r.json();
+  assert.equal(p.paid, 500000);
+  assert.equal(p.demo, true);
+  assert.equal(p.customer.phone, '+91 98765 43210');
+  assert.match(p.receiptNumber, /^C3D-\d{8}-[0-9A-F]{8}$/);
+  assert.equal(p.owner, undefined);
+
+  const pdf = await fetch(`${base}/payments/${p.id}/receipt.pdf`, { headers: { 'X-Visitor-Id': me } });
+  assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+  assert.equal(await pdf.text(), '%PDF-1.4');
+  assert.equal(sent.receiptNumber, p.receiptNumber);
+  assert.equal(sent.demo, true);
+  const stranger = await fetch(`${base}/payments/${p.id}/receipt.pdf`, { headers: { 'X-Visitor-Id': crypto.randomUUID() } });
+  assert.equal(stranger.status, 404);
+  assert.equal((await (await send('/payments', 'GET', null, me)).json()).payments.length, 1);
+});
+
+test('a double click pays once', async () => {
+  upstream = ok;
+  const me = crypto.randomUUID();
+  const key = crypto.randomUUID();
+  const [a, b] = await Promise.all([pay(order, me, key), pay(order, me, key)]);
+  const c = await pay(order, me, key);
+  const ids = new Set(await Promise.all([a, b, c].map(async (r) => (await r.json()).id)));
+  assert.equal(ids.size, 1);
+  assert.equal((await (await send('/payments', 'GET', null, me)).json()).payments.length, 1);
+});
+
+test('declined, altered or incomplete payments are not recorded', async () => {
+  upstream = ok;
+  const me = crypto.randomUUID();
+  assert.equal((await pay({ ...order, simulateDecline: true }, me)).status, 402);
+  assert.equal((await pay({ ...order, expectedAmount: 1 }, me)).status, 409);
+  assert.equal((await pay({ ...order, method: 'cash' }, me)).status, 400);
+  assert.equal((await pay({ ...order, customer: { ...order.customer, phone: '12345' } }, me)).status, 400);
+  assert.equal((await (await send('/payments', 'GET', null, me)).json()).payments.length, 0);
 });
