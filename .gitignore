@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-standalone/
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+api-server/data/
+*.log
+.DS_Store

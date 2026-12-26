@@ -1,0 +1,29 @@
+# docker compose up --build   ->  http://localhost:8080
+services:
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    ports: ["${WEB_PORT:-8080}:80"]
+    depends_on: { api: { condition: service_healthy } }
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: api-server/Dockerfile }
+    environment:
+      PORT: "4000"
+      CONFIG_SERVICE_URL: http://config-service:8000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      TRUST_PROXY: "1"
+      DATA_FILE: /data/configurations.json
+    volumes: ["builds:/data"]
+    depends_on: { config-service: { condition: service_healthy } }
+    restart: unless-stopped
+
+  # No published port: only Express can reach it
+  config-service:
+    build: { context: config-service }
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+    restart: unless-stopped
+
+volumes:
+  builds:
