@@ -35,7 +35,9 @@ export function Sign({ text }) {
   }, [text, canvas, texture]);
 
   const portrait = aspect < 0.8;
-  const width = portrait ? 4.9 : 9.6;
+  // 92% of the picture's width at the sign's depth (30 degree lens, hero camera), so the name is never cropped
+  const cameraDistance = Math.max(7.6, 5.8 / (0.536 * aspect));
+  const width = portrait ? 4.9 : Math.min(9.6, 0.92 * 0.536 * aspect * (cameraDistance + 3.3));
   const height = width * (portrait ? 0.24 : 0.235);
   useFrame(() => {
     // Fades when the visitor walks round to the other side
