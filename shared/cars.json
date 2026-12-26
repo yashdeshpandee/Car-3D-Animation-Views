@@ -1,0 +1,127 @@
+{
+  "currency": "USD",
+  "notice": "Noctis R, Solenne GT and Axiom E are fictional concept cars. Figures are illustrative.",
+  "options": {
+    "paints": [
+      { "id": "electric-blue", "name": "Electric blue", "hex": "#0046f5", "price": 0 },
+      { "id": "liquid-silver", "name": "Liquid silver", "hex": "#b4bac3", "price": 0 },
+      { "id": "gloss-black", "name": "Gloss black", "hex": "#07080a", "price": 0 },
+      { "id": "gunmetal", "name": "Gunmetal", "hex": "#2b3038", "price": 1800 },
+      { "id": "arctic-white", "name": "Arctic white", "hex": "#e9edf2", "price": 1800 },
+      { "id": "signal-red", "name": "Signal red", "hex": "#c00511", "price": 2600 },
+      { "id": "deep-teal", "name": "Deep teal", "hex": "#00505c", "price": 2600 },
+      { "id": "copper", "name": "Copper", "hex": "#a34412", "price": 3400 }
+    ],
+    "finishes": [
+      { "id": "gloss", "name": "Metallic gloss", "price": 0 },
+      { "id": "satin", "name": "Satin", "price": 4200 },
+      { "id": "pearl", "name": "Pearl", "price": 5600 }
+    ],
+    "wheels": [
+      { "id": "vektor", "name": "Vektor", "detail": "Twin five-spoke, forged", "price": 0, "massDeltaKg": 0, "dragDelta": 0 },
+      { "id": "turbine", "name": "Turbine", "detail": "Fourteen directional blades", "price": 2900, "massDeltaKg": 3.2, "dragDelta": -0.002 },
+      { "id": "lattice", "name": "Lattice", "detail": "Ten split spokes, magnesium", "price": 6800, "massDeltaKg": -8.4, "dragDelta": 0.003 },
+      { "id": "monolith", "name": "Monolith", "detail": "Covered aero face", "price": 4100, "massDeltaKg": 5.1, "dragDelta": -0.011 }
+    ],
+    "rims": [
+      { "id": "silver", "name": "Silver", "hex": "#b9bfc8", "price": 0 },
+      { "id": "black", "name": "Black", "hex": "#101215", "price": 700 },
+      { "id": "bronze", "name": "Bronze", "hex": "#8a6236", "price": 1100 }
+    ],
+    "calipers": [
+      { "id": "blue", "name": "Blue", "hex": "#0b46ff", "price": 0 },
+      { "id": "silver", "name": "Silver", "hex": "#aab0b8", "price": 0 },
+      { "id": "red", "name": "Red", "hex": "#c5060f", "price": 0 },
+      { "id": "yellow", "name": "Yellow", "hex": "#e0a800", "price": 0 }
+    ]
+  },
+  "cars": [
+    {
+      "id": "noctis-r",
+      "name": "Noctis R",
+      "category": "Mid-engine supercar",
+      "summary": "A twin-turbo V8 behind the seats, a carbon tub around them.",
+      "basePrice": 286000,
+      "defaults": { "paint": "electric-blue", "finish": "gloss", "wheels": "vektor", "rim": "silver", "caliper": "blue" },
+      "specs": {
+        "Engine": "4.0-litre twin-turbo V8",
+        "Power": "530 kW",
+        "Torque": "800 Nm",
+        "Drive": "Rear wheels",
+        "Gearbox": "7-speed dual clutch",
+        "Weight": "1,390 kg",
+        "Length": "4,570 mm",
+        "Wheelbase": "2,660 mm"
+      },
+      "story": {
+        "air": { "title": "Air goes in at the door", "text": "The flank pinches behind the door and feeds the intercoolers directly. What leaves the engine bay exits through the louvres in the rear screen.", "value": "0.32", "label": "drag coefficient" },
+        "grip": { "title": "Carbon discs behind the spokes", "text": "390 mm discs sit in the airstream of the front intakes. Choose lighter wheels in the configurator and the braking and launch figures update with them.", "value": "390 mm", "label": "front disc diameter" },
+        "light": { "title": "One line of light", "text": "The tail lamp frames the exhausts and vent panel in a single red tube. Everything below it is there to move heat or air.", "value": "2", "label": "centre exhausts" }
+      },
+      "physics": {
+        "massKg": 1465, "dragCoefficient": 0.32, "frontalArea": 1.92, "liftArea": -0.55,
+        "driven": "rear", "rearWeight": 0.585, "cgHeight": 0.44, "wheelbase": 2.66, "tyreRadius": 0.36, "grip": 1.32, "brakeGrip": 1.18, "efficiency": 0.91,
+        "launchRpm": 3600, "redline": 8200, "shiftTime": 0.06, "finalDrive": 3.7, "gears": [3.02, 2.05, 1.56, 1.24, 1.02, 0.84, 0.69],
+        "torqueCurve": [[1000, 380], [2000, 610], [3000, 790], [5500, 800], [6500, 760], [7500, 675], [8200, 600]]
+      }
+    },
+    {
+      "id": "solenne-gt",
+      "name": "Solenne GT",
+      "category": "Front-engine grand tourer",
+      "summary": "A long hood, a V12 under it, and room for a weekend's luggage.",
+      "basePrice": 318000,
+      "defaults": { "paint": "liquid-silver", "finish": "gloss", "wheels": "turbine", "rim": "silver", "caliper": "silver" },
+      "specs": {
+        "Engine": "6.2-litre V12",
+        "Power": "550 kW",
+        "Torque": "720 Nm",
+        "Drive": "Rear wheels",
+        "Gearbox": "8-speed dual clutch",
+        "Weight": "1,680 kg",
+        "Length": "4,800 mm",
+        "Wheelbase": "2,850 mm"
+      },
+      "story": {
+        "air": { "title": "Drawn for the long way round", "text": "The roof falls in one unbroken line to the tail, which keeps the air attached and the cabin quiet. Vents behind the front wheels bleed off lift.", "value": "0.29", "label": "drag coefficient" },
+        "grip": { "title": "Engine set back, weight in the middle", "text": "The V12 sits entirely behind the front axle and the gearbox is at the rear. The result is close to even weight on each end.", "value": "48:52", "label": "front to rear weight" },
+        "light": { "title": "A blade across the tail", "text": "A single lit strip runs the full width of the car, set flush into the metal. The four exhausts sit low, inside the lower panel.", "value": "1.68 m", "label": "width of the light strip" }
+      },
+      "physics": {
+        "massKg": 1755, "dragCoefficient": 0.29, "frontalArea": 2.12, "liftArea": -0.15,
+        "driven": "rear", "rearWeight": 0.52, "cgHeight": 0.49, "wheelbase": 2.85, "tyreRadius": 0.36, "grip": 1.25, "brakeGrip": 1.1, "efficiency": 0.9,
+        "launchRpm": 3800, "redline": 8600, "shiftTime": 0.08, "finalDrive": 3.55, "gears": [3.4, 2.32, 1.76, 1.4, 1.14, 0.94, 0.78, 0.64],
+        "torqueCurve": [[1000, 430], [2000, 545], [3500, 640], [5500, 710], [6500, 720], [7500, 700], [8600, 600]]
+      }
+    },
+    {
+      "id": "axiom-e",
+      "name": "Axiom E",
+      "category": "Electric track car",
+      "summary": "Three motors, one gear, and a wing that means it.",
+      "basePrice": 412000,
+      "defaults": { "paint": "gunmetal", "finish": "satin", "wheels": "monolith", "rim": "black", "caliper": "yellow" },
+      "specs": {
+        "Motors": "One front, two rear",
+        "Power": "880 kW",
+        "Torque": "1,340 Nm",
+        "Drive": "All wheels",
+        "Gearbox": "Single speed",
+        "Weight": "1,840 kg",
+        "Length": "4,740 mm",
+        "Wheelbase": "2,820 mm"
+      },
+      "story": {
+        "air": { "title": "Pressed down, not held back", "text": "Hood scoops, a roof fin and a two-element rear wing load the tyres as speed builds. Air pulled from the front wheel wells leaves through the doors.", "value": "960 kg", "label": "downforce at 300 km/h" },
+        "grip": { "title": "Four driven wheels, no waiting", "text": "Each rear wheel has its own motor, so torque moves side to side in milliseconds. The covered wheels cut drag on the straights.", "value": "3", "label": "electric motors" },
+        "light": { "title": "Framed by its own exit", "text": "With no exhaust to package, the whole rear is an air outlet. The lamp traces its edge.", "value": "1.72 m", "label": "wing span" }
+      },
+      "physics": {
+        "massKg": 1915, "dragCoefficient": 0.35, "frontalArea": 1.95, "liftArea": -2.26,
+        "driven": "all", "rearWeight": 0.55, "cgHeight": 0.4, "wheelbase": 2.82, "tyreRadius": 0.365, "grip": 1.4, "brakeGrip": 1.24, "efficiency": 0.94,
+        "launchRpm": 0, "redline": 19500, "shiftTime": 0, "finalDrive": 7.6, "gears": [1],
+        "torqueCurve": [[0, 1340], [6270, 1340], [8000, 1050], [10000, 840], [13000, 640], [16000, 505], [19500, 400]]
+      }
+    }
+  ]
+}
