@@ -2,7 +2,7 @@ import { DESIGNS } from './designs.js';
 
 /** Wheel positions and overall size, without running the modeller. */
 export function carLayout(id) {
-  const d = DESIGNS[id] ?? DESIGNS['noctis-r'];
+  const d = DESIGNS[id] ?? DESIGNS['saathi'];
   return {
     front: d.front,
     rear: d.rear,

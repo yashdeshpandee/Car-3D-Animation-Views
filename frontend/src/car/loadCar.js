@@ -138,7 +138,7 @@ function isInside(o, ancestor) {
 
 /** Fallback: generate the car in the browser. Needs no files at all. */
 function generate(id) {
-  const design = DESIGNS[id] ? id : 'noctis-r';
+  const design = DESIGNS[id] ? id : 'saathi';
   return new Promise((resolve, reject) => {
     const worker = new ModelWorker();
     const finish = (fn, v) => {

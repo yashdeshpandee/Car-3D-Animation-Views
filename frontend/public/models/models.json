@@ -1,5 +1,8 @@
 {
-  "noctis-r": { "url": "noctis-r.glb", "type": "builtin" },
-  "solenne-gt": { "url": "solenne-gt.glb", "type": "builtin" },
-  "axiom-e": { "url": "axiom-e.glb", "type": "builtin" }
+  "saathi": { "url": "saathi.glb", "type": "builtin" },
+  "sahyadri": { "url": "sahyadri.glb", "type": "builtin" },
+  "bijli-ev": { "url": "bijli-ev.glb", "type": "builtin" },
+  "agni-r": { "url": "agni-r.glb", "type": "builtin" },
+  "shaurya-gt": { "url": "shaurya-gt.glb", "type": "builtin" },
+  "vidyut-e": { "url": "vidyut-e.glb", "type": "builtin" }
 }

@@ -261,12 +261,15 @@ function addDetails(d, add, halfWidth) {
     new THREE.Vector2(k.from, 0.6),
   ]), 'top', k.y, k.y + 0.018, { mirror: true }));
 
-  // Floor and diffuser
-  add('dark', box(d.front - d.rear - 0.7, 0.03, 1.1, 0, 0.13, 0));
-  const rx = d.rear + 0.02;
-  add('carbon', prism(roundedShape([[rx + 0.75, 0.12, 0], [rx, 0.25, 0.01], [rx, 0.27, 0.01], [rx + 0.75, 0.15, 0]], 0.005), 'side', -0.62, 0.62));
-  for (const z of [-0.54, -0.33, -0.12, 0.12, 0.33, 0.54]) {
-    add('carbon', prism(roundedShape([[rx + 0.6, 0.13, 0], [rx - 0.02, 0.115, 0.02], [rx - 0.04, 0.27, 0.02], [rx + 0.6, 0.16, 0]], 0.01), 'side', z - 0.006, z + 0.006));
+  // Floor and diffuser. `lift` raises them for cars with more ground clearance.
+  const lift = d.lift ?? 0;
+  add('dark', box(d.front - d.rear - 0.7, 0.03, 1.1, 0, 0.13 + lift, 0));
+  if (d.diffuser !== false) {
+    const rx = d.rear + 0.02;
+    add('carbon', prism(roundedShape([[rx + 0.75, 0.12 + lift, 0], [rx, 0.25 + lift, 0.01], [rx, 0.27 + lift, 0.01], [rx + 0.75, 0.15 + lift, 0]], 0.005), 'side', -0.62, 0.62));
+    for (const z of [-0.54, -0.33, -0.12, 0.12, 0.33, 0.54]) {
+      add('carbon', prism(roundedShape([[rx + 0.6, 0.13 + lift, 0], [rx - 0.02, 0.115 + lift, 0.02], [rx - 0.04, 0.27 + lift, 0.02], [rx + 0.6, 0.16 + lift, 0]], 0.01), 'side', z - 0.006, z + 0.006));
+    }
   }
 
   // Headlamp projectors
@@ -390,7 +393,7 @@ function addDetails(d, add, halfWidth) {
       head.rotateZ(0.3);
       head.translate(x - 0.24, roofY - 0.21, z * m);
       add('seat', head);
-      add('seat', box(0.46, 0.14, 0.4, x + 0.15, 0.42, z * m));
+      add('seat', box(0.46, 0.14, 0.4, x + 0.15, d.seatY ?? 0.42, z * m));
     }
     const wheel = new THREE.TorusGeometry(0.155, 0.014, 10, 36);
     wheel.rotateY(Math.PI / 2);

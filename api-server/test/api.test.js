@@ -11,7 +11,7 @@ import { createConfigService } from '../src/services/configService.js';
 import { createDemoProvider } from '../src/services/paymentProvider.js';
 import { createStore } from '../src/services/store.js';
 
-const RESULT = { buildCode: 'ABCD1234', price: { lines: [{ label: 'Noctis R', amount: 42500000 }], total: 42500000 }, performance: { topSpeed: 300, curve: [[0, 0]] } };
+const RESULT = { buildCode: 'ABCD1234', price: { lines: [{ label: 'Agni R', amount: 6990000 }], total: 6990000 }, performance: { topSpeed: 289, curve: [[0, 0]] } };
 let base;
 let server;
 let dir;
@@ -47,8 +47,8 @@ const send = (url, method, body, visitor) =>
 
 test('lists cars and returns one', async () => {
   const all = await (await fetch(`${base}/cars`)).json();
-  assert.equal(all.cars.length, 3);
-  assert.equal((await fetch(`${base}/cars/noctis-r`)).status, 200);
+  assert.equal(all.cars.length, 6);
+  assert.equal((await fetch(`${base}/cars/agni-r`)).status, 200);
   assert.equal((await fetch(`${base}/cars/nope`)).status, 404);
 });
 
@@ -56,19 +56,19 @@ test('preview forwards the car, options and key, then caches', async () => {
   let seen;
   upstream = async (url, init) => ((seen = { url, init }), ok());
   calls = 0;
-  const body = { carId: 'noctis-r', selection };
+  const body = { carId: 'agni-r', selection };
   assert.deepEqual(await (await send('/configurations/preview', 'POST', body)).json(), RESULT);
   await send('/configurations/preview', 'POST', body);
   assert.equal(calls, 1);
   assert.equal(seen.url, 'http://service/v1/process');
   assert.equal(seen.init.headers['X-Internal-Key'], 'k');
-  assert.equal(JSON.parse(seen.init.body).car.physics.redline, 8200);
+  assert.equal(JSON.parse(seen.init.body).car.physics.redline, 7000);
 });
 
 test('retries once, then reports the service as unavailable', async () => {
   calls = 0;
   upstream = async () => { throw new TypeError('down'); };
-  const r = await send('/configurations/preview', 'POST', { carId: 'axiom-e', selection });
+  const r = await send('/configurations/preview', 'POST', { carId: 'vidyut-e', selection });
   assert.equal(r.status, 503);
   assert.equal((await r.json()).error.code, 'config_service_unavailable');
   assert.equal(calls, 2);
@@ -78,7 +78,7 @@ test('builds are private to the visitor who saved them', async () => {
   upstream = ok;
   const me = crypto.randomUUID();
   const other = crypto.randomUUID();
-  const saved = await send('/configurations', 'POST', { name: '  Track day ', carId: 'noctis-r', selection }, me);
+  const saved = await send('/configurations', 'POST', { name: '  Track day ', carId: 'agni-r', selection }, me);
   assert.equal(saved.status, 201);
   const build = await saved.json();
   assert.equal(build.name, 'Track day');
@@ -94,8 +94,8 @@ test('builds are private to the visitor who saved them', async () => {
 
 test('rejects bad input', async () => {
   const me = crypto.randomUUID();
-  assert.equal((await send('/configurations', 'POST', { name: '', carId: 'noctis-r', selection }, me)).status, 400);
-  assert.equal((await send('/configurations', 'POST', { name: 'x', carId: 'noctis-r', selection })).status, 400);
+  assert.equal((await send('/configurations', 'POST', { name: '', carId: 'agni-r', selection }, me)).status, 400);
+  assert.equal((await send('/configurations', 'POST', { name: 'x', carId: 'agni-r', selection })).status, 400);
   assert.equal((await send('/configurations/preview', 'POST', { carId: '../etc', selection })).status, 400);
   const broken = await fetch(`${base}/configurations/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' });
   assert.equal(broken.status, 400);
@@ -109,7 +109,7 @@ test('a corrupt data file is set aside, not fatal', async () => {
 });
 
 const order = {
-  carId: 'noctis-r', selection, plan: 'booking', method: 'upi', expectedAmount: 500000,
+  carId: 'agni-r', selection, plan: 'booking', method: 'upi', expectedAmount: 21000,
   customer: { name: 'Asha Kulkarni', email: 'asha@example.com', phone: '098765 43210' },
 };
 const pay = (body, visitor, key = crypto.randomUUID()) =>
@@ -130,7 +130,7 @@ test('a payment is priced by the server and gives a private PDF receipt', async 
   const r = await pay(order, me);
   assert.equal(r.status, 201);
   const p = await r.json();
-  assert.equal(p.paid, 500000);
+  assert.equal(p.paid, 21000);
   assert.equal(p.demo, true);
   assert.equal(p.customer.phone, '+91 98765 43210');
   assert.match(p.receiptNumber, /^C3D-\d{8}-[0-9A-F]{8}$/);

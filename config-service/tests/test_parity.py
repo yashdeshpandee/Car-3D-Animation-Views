@@ -28,6 +28,9 @@ def test_browser_estimate_matches():
         for wheel, js in zip(CATALOGUE["options"]["wheels"], results):
             py = simulate(Physics(**car["physics"]), Option(**wheel)).model_dump()
             for key in py.keys() - {"curve"}:
+                if py[key] is None:  # e.g. 0-200 km/h for a car that never reaches 200
+                    assert js[key] is None, key
+                    continue
                 assert js[key] == pytest.approx(py[key], abs=0.11 if key == "brakingDistance" else 1.01 if py[key] > 50 else 0.011), key
             for a, b in zip(js["curve"], py["curve"], strict=True):
                 assert a == pytest.approx(list(b), abs=0.11)

@@ -26,7 +26,7 @@ Put the file in `frontend/public/models/` and edit `models.json` there. The key 
 
 ```json
 {
-  "noctis-r": {
+  "agni-r": {
     "url": "my-car.glb",
     "type": "external",
     "length": 4.57,
@@ -51,7 +51,7 @@ Put the file in `frontend/public/models/` and edit `models.json` there. The key 
 
 The model is centred and set on the floor for you.
 
-## 4. Add it as a fourth car (optional)
+## 4. Add it as a seventh car (optional)
 
 Copy one of the entries in `shared/cars.json`, change `id`, texts, prices and `physics`, and use the same id in `models.json`. The header, configurator and dashboard pick it up. Restart the API.
 

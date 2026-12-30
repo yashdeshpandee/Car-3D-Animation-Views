@@ -30,22 +30,25 @@ def test_process_gives_plausible_figures(car):
     r = client.post("/v1/process", json=payload(car))
     assert r.status_code == 200, r.text
     perf = r.json()["performance"]
-    assert 1.8 < perf["zeroToHundred"] < 4
-    assert perf["zeroToHundred"] < perf["zeroToTwoHundred"] < perf["quarterMileTime"] + 5
-    assert 280 < perf["topSpeed"] < 420
-    assert 25 < perf["brakingDistance"] < 40
+    assert 2.5 < perf["zeroToHundred"] < 16
+    if perf["zeroToTwoHundred"] is not None:
+        assert perf["zeroToHundred"] < perf["zeroToTwoHundred"] < perf["quarterMileTime"] + 5
+    assert 140 < perf["topSpeed"] < 340
+    assert 25 < perf["brakingDistance"] < 50
     speeds = [v for _, v in perf["curve"]]
-    assert speeds == sorted(speeds)
+    # A manual gearbox loses a little speed while the clutch is in, so allow small dips
+    assert all(b >= a - 1.5 for a, b in zip(speeds, speeds[1:]))
+    assert speeds[-1] == max(speeds)
 
 
 def test_price_adds_up():
-    car = by_id("noctis-r")
+    car = by_id("agni-r")
     body = client.post("/v1/process", json=payload(car, paint="copper", wheels="lattice")).json()
-    assert body["price"]["total"] == car["basePrice"] + 295000 + 575000
+    assert body["price"]["total"] == car["basePrice"] + 15000 + 42000
 
 
 def test_lighter_wheels_are_quicker():
-    car = by_id("noctis-r")
+    car = by_id("agni-r")
     light = client.post("/v1/process", json=payload(car, wheels="lattice")).json()["performance"]
     heavy = client.post("/v1/process", json=payload(car, wheels="monolith")).json()["performance"]
     assert light["zeroToTwoHundred"] <= heavy["zeroToTwoHundred"]
@@ -53,14 +56,14 @@ def test_lighter_wheels_are_quicker():
 
 
 def test_unknown_option_is_rejected():
-    r = client.post("/v1/process", json=payload(by_id("noctis-r"), paint="nope"))
+    r = client.post("/v1/process", json=payload(by_id("agni-r"), paint="nope"))
     assert r.status_code == 422
     assert r.json()["field"] == "paint"
 
 
 def test_internal_key(monkeypatch):
     monkeypatch.setattr(main, "INTERNAL_KEY", "secret")
-    body = payload(by_id("noctis-r"))
+    body = payload(by_id("agni-r"))
     assert client.post("/v1/process", json=body).status_code == 401
     assert client.post("/v1/process", json=body, headers={"X-Internal-Key": "secret"}).status_code == 200
 
@@ -70,14 +73,14 @@ RECEIPT = {
     "paidAt": "2026-12-26T10:05:00Z",
     "demo": True,
     "customer": {"name": "Asha Kulkarni", "email": "asha@example.com", "phone": "+91 98765 43210"},
-    "carName": "Noctis R",
+    "carName": "Agni R",
     "buildCode": "1A2B3C4D",
     "plan": "booking",
     "method": {"label": "UPI", "value": "demo@upi"},
     "options": [{"label": "Paint", "value": "Copper"}],
-    "priceLines": [{"label": "Noctis R", "amount": 42500000}, {"label": "Copper paint", "amount": 295000}],
-    "total": 42795000,
-    "paid": 500000,
+    "priceLines": [{"label": "Agni R", "amount": 6990000}, {"label": "Copper paint", "amount": 15000}],
+    "total": 7005000,
+    "paid": 21000,
 }
 
 
@@ -93,7 +96,7 @@ def test_receipt_pdf():
     pages = PdfReader(io.BytesIO(r.content)).pages
     assert len(pages) == 1
     text = pages[0].extract_text()
-    for expected in ["C3D-20261226-ABC123", "26 December 2026, 03:35 PM IST", "₹5,00,000", "₹4,22,95,000", "Demo receipt"]:
+    for expected in ["C3D-20261226-ABC123", "26 December 2026, 03:35 PM IST", "₹21,000", "₹69,84,000", "Demo receipt"]:
         assert expected in text, expected
 
 

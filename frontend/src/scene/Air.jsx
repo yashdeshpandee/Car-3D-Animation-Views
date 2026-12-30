@@ -7,7 +7,7 @@ import { rig } from './rig.js';
 
 /** Streaks that follow the car's own roofline and flanks. Shown in the aero chapter and during a launch. */
 function buildLines(id) {
-  const d = DESIGNS[id] ?? DESIGNS['noctis-r'];
+  const d = DESIGNS[id] ?? DESIGNS['saathi'];
   const roof = makeCurve(d.cabin.roof, 0.1);
   const centre = makeCurve(d.centre, 0.1);
   const crest = makeCurve(d.crest, 0.1);

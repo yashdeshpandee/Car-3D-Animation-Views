@@ -1,5 +1,5 @@
 /**
- * Pre-builds the three built-in cars as compressed GLB files so that visitors
+ * Pre-builds the six built-in cars as compressed GLB files so that visitors
  * download ~0.5 MB instead of running the solid modeller in their browser.
  *   npm run models
  */
